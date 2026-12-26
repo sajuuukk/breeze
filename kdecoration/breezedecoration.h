@@ -84,15 +84,8 @@ public:
     inline bool hideTitleBar() const;
     //@}
 
-Q_SIGNALS:
-    void tabletModeChanged();
-
 public Q_SLOTS:
-#if QT_VERSION >= QT_VERSION_CHECK(6, 0, 0)
     bool init() override;
-#else
-    void init() override;
-#endif
 
 private Q_SLOTS:
     void reconfigure();
@@ -101,17 +94,16 @@ private Q_SLOTS:
     void updateButtonsGeometryDelayed();
     void updateTitleBar();
     void updateAnimationState();
-    void onTabletModeChanged(bool mode);
     void updateScale();
 
 private:
     //* return the rect in which caption will be drawn
-    QPair<QRectF, Qt::Alignment> captionRect() const;
+    std::pair<QRectF, Qt::Alignment> captionRect() const;
 
     void createButtons();
     void paintTitleBar(QPainter *painter, const QRectF &repaintRegion);
     void updateShadow();
-    std::shared_ptr<KDecoration3::DecorationShadow> createShadowObject(const float strengthScale);
+    std::shared_ptr<KDecoration3::DecorationShadow> createShadowObject();
     void setScaledCornerRadius();
 
     //*@name border size
@@ -135,12 +127,9 @@ private:
 
     //* active state change opacity
     qreal m_opacity = 0;
-    qreal m_shadowOpacity = 0;
 
     //*frame corner radius, scaled according to DPI
     qreal m_scaledCornerRadius = 3;
-
-    bool m_tabletMode = false;
 };
 
 bool Decoration::hasBorders() const
@@ -210,7 +199,7 @@ bool Decoration::isBottomEdge() const
 
 bool Decoration::hideTitleBar() const
 {
-    return m_internalSettings->hideTitleBar() && !window()->isShaded();
+    return style() == KDecoration3::Style::Shadow || (m_internalSettings->hideTitleBar() && !window()->isShaded());
 }
 
 bool Decoration::outlinesEnabled() const
